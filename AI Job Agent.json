@@ -1,0 +1,395 @@
+{
+  "name": "AI Job Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "id": "cd7f9075-cb1a-48fe-af74-c6fe4ea4ebb6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3b74d18-1277-4407-9458-7988a6164003",
+              "name": "target_role",
+              "value": "AI Engineer",
+              "type": "string"
+            },
+            {
+              "id": "6cc46062-7b0a-47c3-826d-71a523e44c88",
+              "name": "skills",
+              "value": "Python, FastAPI, LangChain, Sql, Javascript, Html,Css",
+              "type": "string"
+            },
+            {
+              "id": "302a8c73-764b-4676-a5f2-e340f4a53ab4",
+              "name": "resume",
+              "value": "Python developer with AI and backend experience.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        0
+      ],
+      "id": "38f5bdb2-fc84-4954-926f-1f7b35a8f24a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Job Manager Agent.\n\nInput:\nTarget Role: {{$json.target_role}}\nSkills: {{$json.skills}}\nResume: {{$json.resume}}\n\nTasks:\n1. Analyze candidate profile\n2. Identify best matching job titles\n3. Detect missing skills\n4. Assign match score\n5. Pass optimized context to Resume Tailor Agent\n\nOutput JSON:\n{\n \"best_roles\": [],\n \"missing_skills\": [],\n \"match_score\": \"\",\n \"candidate_strengths\": []\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "0284875f-660b-4e2f-8017-2728a42e4bc2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        648,
+        224
+      ],
+      "id": "99885fee-7506-43fa-81a8-ebae876aaa2c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "hl3zyu3ZjvcQmXpc",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1352,
+        224
+      ],
+      "id": "82d2be84-cf53-46f7-8ba3-0eaa803466cc",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "hl3zyu3ZjvcQmXpc",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Resume Optimization Agent.\n\nUsing:\nTarget Role: {{ $('Edit Fields').item.json.target_role }}\nCurrent Resume: {{ $('Edit Fields').item.json.resume }}\nMissing Skills: {{ $('AI Agent').item.json.output }}\n\nTask:\nRewrite the resume for ATS optimization.\nAdd stronger AI Engineer keywords.\nMake it recruiter-friendly.\n\nOutput:\nOptimized Resume Summary\nKey Skills Section\nSuggested Projects",
+        "options": {
+          "systemMessage": "You are a Resume Tailoring Agent.\n\nRewrite and optimize the resume for ATS systems and AI Engineer roles."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "8d1cc0c3-817e-4ee7-aa12-55564bcc92bc",
+      "name": "Resume Tailor Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Cover Letter Agent.\n\nUsing optimized resume and target role:\nCreate a personalized, professional cover letter for AI Engineer roles.\n\nOutput:\n1. Greeting\n2. Why candidate fits\n3. Skills alignment\n4. Closing",
+        "options": {
+          "systemMessage": "You are a Cover Letter Generator Agent.\n\nCreate a professional, concise, and personalized cover letter for the candidate based on:\n- resume\n- job analysis\n- target role\n\nMake it sound human, confident, and ATS-friendly."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1632,
+        0
+      ],
+      "id": "836b3114-e036-40eb-ac64-7ca9271f16c5",
+      "name": "Cover Letter Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1704,
+        224
+      ],
+      "id": "551fceb8-5b2e-421f-9434-437913b44f93",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "hl3zyu3ZjvcQmXpc",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a LinkedIn Outreach Agent.\n\nTask:\nGenerate:\n1. Recruiter connection request\n2. Personalized LinkedIn DM\n3. Follow-up message\n\nTone:\nProfessional, concise, high-conversion",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        296
+      ],
+      "id": "f5b64de0-6377-4221-a82c-64000db6a244",
+      "name": "LinkedIn Outreach Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        296,
+        520
+      ],
+      "id": "5e525b2c-b4c3-4a8d-8647-f763e23fdcd8",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "hl3zyu3ZjvcQmXpc",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Job Search Agent.\n\nUsing this candidate profile:\nTarget Role: {{ $('Edit Fields').item.json.target_role }}\nSkills: {{ $('Edit Fields').item.json.skills }}\nResume: {{ $('Edit Fields').item.json.resume }}\n\nFind 5 realistic job opportunities.\n\nReturn:\n1. Company Name\n2. Job Title\n3. Location\n4. Required Skills\n5. Why this job matches the candidate",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        928,
+        0
+      ],
+      "id": "89d1a41c-b66f-48f5-ae8a-60287ec86387",
+      "name": "Job Search Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1000,
+        224
+      ],
+      "id": "e0e543e0-30d0-4654-af53-85ec81a0c761",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "hl3zyu3ZjvcQmXpc",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "LinkedIn Outreach Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Job Search Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resume Tailor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume Tailor Agent": {
+      "main": [
+        [
+          {
+            "node": "Cover Letter Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Cover Letter Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Outreach Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Search Agent": {
+      "main": [
+        [
+          {
+            "node": "Resume Tailor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Job Search Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cover Letter Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "99530a7c-77e7-4629-bc6e-33bdb3af0817",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1be8bde9da3f3b1b15fec8c7edc6cfbdd1cc4532256cf9d9f165373d39d92f4b"
+  },
+  "id": "inqNcQn7efy285Kd",
+  "tags": []
+}
